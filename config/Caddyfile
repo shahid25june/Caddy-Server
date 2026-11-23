@@ -10,15 +10,23 @@
 	}
 }
 
-# Internal only (port 9100 isn't published): 200 if SchoolMS vouches for the hostname,
+# Internal only (port 9100 isn't published). TravelDesk answers for its agency websites
+# ({agency}.travel.doctolin.com). Every other hostname: 200 if SchoolMS vouches for it,
 # otherwise (or if SchoolMS is down) whatever CA Platform answers.
 http://localhost:9100 {
-	reverse_proxy schoolms-app:8081 {
-		rewrite /internal/tls/ask?{query}
-		@denied status 4xx 5xx
-		handle_response @denied {
-			rewrite * /internal/tls-ask?{query}
-			reverse_proxy caplatform:8080
+	@traveldesk expression `{query.domain}.endsWith(".travel.doctolin.com")`
+	handle @traveldesk {
+		rewrite * /internal/tls-allowed?{query}
+		reverse_proxy traveldesk-app:8080
+	}
+	handle {
+		reverse_proxy schoolms-app:8081 {
+			rewrite /internal/tls/ask?{query}
+			@denied status 4xx 5xx
+			handle_response @denied {
+				rewrite * /internal/tls-ask?{query}
+				reverse_proxy caplatform:8080
+			}
 		}
 	}
 	handle_errors {

@@ -1,0 +1,27 @@
+# TravelDesk (D:\TravelDesk): travel CRM and the agencies' websites
+(traveldesk) {
+	# Its /internal/tls-allowed endpoint is for Caddy only, never for visitors.
+	respond /internal/* 404
+	encode zstd gzip
+	reverse_proxy traveldesk-app:8080
+}
+
+# Staff app: normal automatic certificate.
+travel.doctolin.com {
+	import traveldesk
+}
+
+# Agency websites ({agency}.travel.doctolin.com): a certificate on the first visit, once TravelDesk
+# confirms the agency exists (the tls-ask site in ../Caddyfile sends these hostnames to TravelDesk).
+*.travel.doctolin.com {
+	tls {
+		on_demand
+	}
+	import traveldesk
+}
+
+# Agencies' own domains (verified in TravelDesk: Website builder -> Domains): list each one here,
+# otherwise it falls into the SchoolMS catch-all and shows "isn't configured for any school".
+# www.sunriseholidays.in {
+# 	import traveldesk
+# }
