@@ -14,7 +14,8 @@ demo.school360pro.com, ghims.school360pro.com {
 # school360pro.com itself is the product site, not SchoolMS: see school360pro.caddy.
 
 # Every other hostname = a school's own custom domain (added in SchoolMS SuperAdmin; the
-# school points its DNS A record at this server). Nothing here changes when a school is added.
+# school points its DNS A record at this server), or a TravelDesk agency's own verified domain.
+# Nothing here changes when a school or an agency domain is added.
 # Named sites in any file take priority over this catch-all.
 https:// {
 	tls {
@@ -23,7 +24,26 @@ https:// {
 		# SchoolMS answers 204 when there isn't one and Caddy gets a free one automatically.
 		get_certificate http http://schoolms-app:8081/internal/tls/certificate
 	}
-	import schoolms
+	# First a quick question to TravelDesk (a GET without the visitor's body; answered from
+	# memory): 200 = an agency's verified domain → TravelDesk; anything else → SchoolMS as before.
+	reverse_proxy traveldesk-app:8080 {
+		method GET
+		rewrite /internal/tls-allowed?domain={host}
+		@agency status 200
+		# (the same as the traveldesk snippet, written out: sites/traveldesk.caddy is read after this file)
+		handle_response @agency {
+			respond /internal/* 404
+			encode zstd gzip
+			reverse_proxy traveldesk-app:8080
+		}
+		handle_response {
+			import schoolms
+		}
+	}
+	# TravelDesk not running → schools are served exactly as before.
+	handle_errors {
+		import schoolms
+	}
 }
 
 # Plain-HTTP requests for those custom domains → HTTPS (named sites get this automatically).

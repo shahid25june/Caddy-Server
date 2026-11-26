@@ -21,11 +21,9 @@ travel.siliciumitsolutions.com {
 	import traveldesk
 }
 
-# Agencies' own domains (verified in TravelDesk: Website builder -> Domains): list each one here,
-# otherwise it falls into the SchoolMS catch-all and shows "isn't configured for any school".
-# www.sunriseholidays.in {
-# 	import traveldesk
-# }
+# Agencies' own domains (verified in TravelDesk: Website builder -> Domain, or Super admin -> the
+# agency -> Domains) need no entry here: the catch-all in schoolms.caddy asks TravelDesk first and
+# sends its verified domains to it, and the tls-ask site in ../Caddyfile approves their certificates.
 
 # Old addresses (moved from doctolin.com to siliciumitsolutions.com) — permanent redirects so
 # existing links keep working.
