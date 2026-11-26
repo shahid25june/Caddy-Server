@@ -6,7 +6,7 @@
 }
 
 # Main site (platform, super-admin), the default firm and the demo firm — normal automatic certificates.
-ca.doctolin.com, cagowhar.doctolin.com, cademo.doctolin.com {
+ca.siliciumitsolutions.com, cagowhar.doctolin.com, cademo.siliciumitsolutions.com {
 	import caplatform
 }
 
@@ -20,11 +20,31 @@ www.gowharandco.com {
 	redir https://gowharandco.com{uri} permanent
 }
 
-# Firm subdomains ({firm}.ca.doctolin.com) — a certificate on the first visit, once CA Platform
-# confirms the firm exists.
-*.ca.doctolin.com {
+# Firm subdomains ({firm}.ca.siliciumitsolutions.com) — a certificate on the first visit, once
+# CA Platform confirms the firm exists.
+*.ca.siliciumitsolutions.com {
 	tls {
 		on_demand
 	}
 	import caplatform
+}
+
+# Old addresses (moved from doctolin.com to siliciumitsolutions.com) — permanent redirects so
+# existing links and bookmarks keep working.
+ca.doctolin.com {
+	redir https://ca.siliciumitsolutions.com{uri} permanent
+}
+
+cademo.doctolin.com {
+	redir https://cademo.siliciumitsolutions.com{uri} permanent
+}
+
+# {firm}.ca.doctolin.com → {firm}.ca.siliciumitsolutions.com ({labels.3} is the firm part).
+# HTTPS here needs an on-demand certificate, which CA Platform only approves for hostnames it
+# still recognises; plain-HTTP visits are always redirected.
+*.ca.doctolin.com {
+	tls {
+		on_demand
+	}
+	redir https://{labels.3}.ca.siliciumitsolutions.com{uri} permanent
 }

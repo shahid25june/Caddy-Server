@@ -7,13 +7,14 @@
 }
 
 # Staff app: normal automatic certificate.
-travel.doctolin.com {
+travel.siliciumitsolutions.com {
 	import traveldesk
 }
 
-# Agency websites ({agency}.travel.doctolin.com): a certificate on the first visit, once TravelDesk
-# confirms the agency exists (the tls-ask site in ../Caddyfile sends these hostnames to TravelDesk).
-*.travel.doctolin.com {
+# Agency websites ({agency}.travel.siliciumitsolutions.com, e.g. sunrise.travel.siliciumitsolutions.com):
+# a certificate on the first visit, once TravelDesk confirms the agency exists (the tls-ask site
+# in ../Caddyfile sends these hostnames to TravelDesk).
+*.travel.siliciumitsolutions.com {
 	tls {
 		on_demand
 	}
@@ -25,3 +26,19 @@ travel.doctolin.com {
 # www.sunriseholidays.in {
 # 	import traveldesk
 # }
+
+# Old addresses (moved from doctolin.com to siliciumitsolutions.com) — permanent redirects so
+# existing links keep working.
+travel.doctolin.com {
+	redir https://travel.siliciumitsolutions.com{uri} permanent
+}
+
+# {agency}.travel.doctolin.com → {agency}.travel.siliciumitsolutions.com ({labels.3} is the agency
+# part, e.g. sunrise). HTTPS here needs an on-demand certificate, which TravelDesk only approves
+# for hostnames it still recognises; plain-HTTP visits are always redirected.
+*.travel.doctolin.com {
+	tls {
+		on_demand
+	}
+	redir https://{labels.3}.travel.siliciumitsolutions.com{uri} permanent
+}
