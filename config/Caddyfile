@@ -20,6 +20,12 @@ http://localhost:9100 {
 		rewrite * /internal/tls-allowed?{query}
 		reverse_proxy traveldesk-app:8080
 	}
+	
+	@gymdesk expression `{query.domain}.endsWith(".gym.siliciumitsolutions.com")`
+	handle @gymdesk {
+		rewrite * /internal/tls-allowed?{query}
+		reverse_proxy gymdesk-app:8080
+	}
 	handle {
 		reverse_proxy schoolms-app:8081 {
 			rewrite /internal/tls/ask?{query}

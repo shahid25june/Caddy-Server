@@ -1,0 +1,22 @@
+# GymDesk (D:\GymDesk): gym CRM and its tenant websites
+(GymDesk) {
+	# Its /internal/* endpoints are for Caddy only, never for visitors.
+	respond /internal/* 404
+	encode zstd gzip
+	reverse_proxy gymdesk-app:8080
+}
+
+# Staff app: normal automatic certificate.
+gym.siliciumitsolutions.com {
+	import GymDesk
+}
+
+# Tenant websites ({tenant}.gym.siliciumitsolutions.com): a certificate on the first visit,
+# once GymDesk confirms the tenant exists (the tls-ask site in ../Caddyfile sends these
+# hostnames to GymDesk).
+*.gym.siliciumitsolutions.com {
+	tls {
+		on_demand
+	}
+	import GymDesk
+}
