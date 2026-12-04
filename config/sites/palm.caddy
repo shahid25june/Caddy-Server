@@ -1,0 +1,7 @@
+# Palm Reading (D:\HandReader): mobile app API, admin panel, Privacy Policy and Terms.
+# palm-web is the app's Nginx container; it serves the admin panel and proxies /api to the API.
+palm.siliciumitsolutions.com {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy palm-web:80
+}
