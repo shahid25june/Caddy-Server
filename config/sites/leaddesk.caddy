@@ -1,8 +1,11 @@
 # LeadDesk (D:\LeadDesk): AI lead capture and qualification for client companies.
-# leaddesk-web is the app's Nginx container; it serves the dashboard and proxies /api, /widget
-# (the chat widget clients embed on their sites) and /files to the API.
+# leaddesk-app is the app's only container: the API, which also serves the dashboard, /widget (the chat
+# widget clients embed on their sites), /files and the campaign pages (/c/...).
 leads.siliciumitsolutions.com {
+	# Metrics and the readiness details are for the server only, never for visitors.
+	respond /metrics 404
+	respond /health/ready 404
 	encode zstd gzip
 	header Strict-Transport-Security "max-age=31536000"
-	reverse_proxy leaddesk-web:80
+	reverse_proxy leaddesk-app:4000
 }
