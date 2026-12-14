@@ -21,6 +21,12 @@ http://localhost:9100 {
 		reverse_proxy traveldesk-app:8080
 	}
 	
+	# eColdStore answers for its cold stores ({store}.ecold.siliciumitsolutions.com, demo included).
+	@ecold expression `{query.domain}.endsWith(".ecold.siliciumitsolutions.com")`
+	handle @ecold {
+		rewrite * /api/internal/tls-allowed?{query}
+		reverse_proxy ecold-api:4000
+	}
 	@gymdesk expression `{query.domain}.endsWith(".gym.siliciumitsolutions.com")`
 	handle @gymdesk {
 		rewrite * /internal/tls-allowed?{query}

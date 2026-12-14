@@ -1,0 +1,36 @@
+# eColdStore (D:\eColdStore): cold storage ERP, the cold stores' websites and the product site.
+# Copy to Caddy-Server/config/sites/ecold.caddy. The containers (infra/docker-compose.server.yml) join doclin-net.
+(ecold) {
+	# Its /api/internal/* endpoints are for Caddy only, never for visitors.
+	respond /api/internal/* 404
+	encode zstd gzip
+	# The API on every host: same origin as the page, so cookies stay host-only and there is no CORS.
+	handle /api/* {
+		reverse_proxy ecold-api:4000
+	}
+	handle {
+		reverse_proxy ecold-web:3000
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+}
+
+# Product site and Super Admin: normal automatic certificates.
+ecold.siliciumitsolutions.com, admin.ecold.siliciumitsolutions.com {
+	import ecold
+}
+
+# Every cold store ({store}.ecold.siliciumitsolutions.com, and demo.ecold.siliciumitsolutions.com):
+# a certificate on the first visit, once eColdStore confirms the store exists (the tls-ask site in
+# ../Caddyfile sends these hostnames to eColdStore).
+*.ecold.siliciumitsolutions.com {
+	tls {
+		on_demand
+	}
+	import ecold
+}
+
+# Cold stores' own verified domains are not routed here yet: the catch-all in schoolms.caddy would
+# have to ask eColdStore too (docs/DEPLOYMENT.md §8.3).
