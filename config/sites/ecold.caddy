@@ -17,14 +17,17 @@
 	}
 }
 
-# Product site and Super Admin: normal automatic certificates.
-ecold.siliciumitsolutions.com, admin.ecold.siliciumitsolutions.com {
+# Product site: a normal automatic certificate.
+ecold.siliciumitsolutions.com {
 	import ecold
 }
 
-# Every cold store ({store}.ecold.siliciumitsolutions.com, and demo.ecold.siliciumitsolutions.com):
-# a certificate on the first visit, once eColdStore confirms the store exists (the tls-ask site in
-# ../Caddyfile sends these hostnames to eColdStore).
+# Super Admin (admin.ecold…), the demo and every cold store ({store}.ecold.siliciumitsolutions.com):
+# a certificate on the first visit, once eColdStore confirms the name (the tls-ask site in ../Caddyfile
+# sends these hostnames to eColdStore, which approves admin, existing stores and the demo).
+# admin is deliberately NOT a site of its own: Caddy 2.10+ skips a certificate for any name a wildcard
+# site covers and expects the wildcard's certificate to serve it, but an on-demand wildcard site never
+# holds a wildcard certificate, so admin would be left with none (TLS "internal error").
 *.ecold.siliciumitsolutions.com {
 	tls {
 		on_demand
