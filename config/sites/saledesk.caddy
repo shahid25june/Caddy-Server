@@ -1,0 +1,52 @@
+# SaleDesk (D:\SaleDesk): multi-business ERP, POS and online stores.
+# Copy to Caddy-Server/config/sites/saledesk.caddy. The containers (docker-compose.yml at the repository root) join doclin-net.
+(saledesk) {
+	encode zstd gzip
+
+	# The API on every host: same origin as the page, so the refresh cookie stays host-only and there is no CORS.
+	handle /api/* {
+		reverse_proxy saledesk-api:8080 {
+			# Correlates this request with the API's log lines (X-Request-Id is echoed in the response).
+			header_up X-Request-Id {http.request.uuid}
+		}
+	}
+	# Liveness only; readiness details, Swagger and the proxy-only endpoints are not public.
+	handle /health/live {
+		reverse_proxy saledesk-api:8080
+	}
+	handle /health/* {
+		respond 404
+	}
+	handle /internal/* {
+		respond 404
+	}
+	handle /swagger* {
+		respond 404
+	}
+	handle {
+		reverse_proxy saledesk-web:80
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+}
+
+# The app itself (sign-in, registration, platform portal): a normal automatic certificate.
+sale.siliciumitsolutions.com {
+	import saledesk
+}
+
+# Each business ({code}.sale.siliciumitsolutions.com): a certificate on the first visit, once SaleDesk confirms the
+# name (the tls-ask site in ../Caddyfile sends these hostnames to saledesk-api /internal/tls-allowed, which approves
+# only active businesses and SaleDesk's own reserved names such as app and www).
+*.sale.siliciumitsolutions.com {
+	tls {
+		on_demand
+	}
+	import saledesk
+}
+
+# Businesses' own verified store domains are not routed here yet: the catch-all in schoolms.caddy would have to ask
+# SaleDesk too (docs/DEPLOYMENT.md §11.4).

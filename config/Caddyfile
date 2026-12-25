@@ -27,6 +27,12 @@ http://localhost:9100 {
 		rewrite * /api/internal/tls-allowed?{query}
 		reverse_proxy ecold-api:4000
 	}
+	# SaleDesk answers for its businesses ({code}.sale.siliciumitsolutions.com).
+	@saledesk expression `{query.domain}.endsWith(".sale.siliciumitsolutions.com")`
+	handle @saledesk {
+		rewrite * /internal/tls-allowed?{query}
+		reverse_proxy saledesk-api:8080
+	}
 	@gymdesk expression `{query.domain}.endsWith(".gym.siliciumitsolutions.com")`
 	handle @gymdesk {
 		rewrite * /internal/tls-allowed?{query}
