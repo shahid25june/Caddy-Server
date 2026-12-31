@@ -6,9 +6,10 @@ app.doctolin.com {
 	reverse_proxy doclin-app:8080
 }
 
-# Still the app for now. After the Doclin deploy that adds the doctolin-static container
-# (Phase 3 in Doclin's docs/deploy/DEPLOY.md), this block becomes the static marketing site,
-# with /api, /hubs, /uploads and the live clinic/doctor/city pages still going to doclin-app.
+# Still the app for now. In Phase 3 of Doclin's docs/deploy/DEPLOY.md (after the new app is deployed
+# and the static site is copied to /docker/doctolin-site/site, mounted at /srv/doctolin), this block
+# becomes the static marketing site, with /api, /hubs, /uploads and the live clinic/doctor/city pages
+# still going to doclin-app.
 doctolin.com, www.doctolin.com {
 	# www → apex is handled inside the Doclin app (canonical host redirect).
 	reverse_proxy doclin-app:8080

@@ -45,6 +45,7 @@ services:
       - /docker/school360pro-site/site:/srv/school360pro:ro
       - /docker/hospital-site/site:/srv/hospital:ro
       - /docker/silicium-site/site:/srv/silicium:ro
+      - /docker/doctolin-site/site:/srv/doctolin:ro
     networks:
       - edge
 
