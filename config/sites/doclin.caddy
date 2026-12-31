@@ -6,13 +6,59 @@ app.doctolin.com {
 	reverse_proxy doclin-app:8080
 }
 
-# Still the app for now. In Phase 3 of Doclin's docs/deploy/DEPLOY.md (after the new app is deployed
-# and the static site is copied to /docker/doctolin-site/site, mounted at /srv/doctolin), this block
-# becomes the static marketing site, with /api, /hubs, /uploads and the live clinic/doctor/city pages
-# still going to doclin-app.
-doctolin.com, www.doctolin.com {
-	# www → apex is handled inside the Doclin app (canonical host redirect).
-	reverse_proxy doclin-app:8080
+# Static marketing site (doctolin-static-site repo). The files live on the host in
+# /docker/doctolin-site/site, mounted at /srv/doctolin (see docker-compose.yml). To update the
+# site, upload new files there; no reload needed.
+# These paths still go to the app: /api and /hubs (installed mobile apps call doctolin.com/api),
+# /uploads (links already sent on WhatsApp/email), and the live clinic/doctor/city SEO pages
+# and their sitemaps.
+doctolin.com {
+	encode zstd gzip
+
+	@app path /api/* /hubs/* /uploads/* /clinic/* /doctor/* /city/* /clinics /doctors /cities /sitemap-clinics.xml /sitemap-doctors.xml /sitemap-cities.xml
+	handle @app {
+		reverse_proxy doclin-app:8080
+	}
+
+	handle {
+		root * /srv/doctolin
+
+		header {
+			X-Content-Type-Options nosniff
+			Referrer-Policy strict-origin-when-cross-origin
+			X-Frame-Options SAMEORIGIN
+			-Server
+		}
+
+		# Repo files that may have been uploaded by mistake are not part of the site.
+		@hidden path /.git/* /README.md *.zip
+		respond @hidden 404
+
+		# Old URLs: /seo/about.html (the app served these before), and /x.html -> clean /x
+		@oldseo path_regexp oldseo ^/seo/(.+)\.html$
+		redir @oldseo /{re.oldseo.1} permanent
+		redir /index.html / permanent
+		@html {
+			path_regexp html ^/(.+)\.html$
+			not path /index.html
+		}
+		redir @html /{re.html.1} permanent
+
+		# Clean URLs: /about -> about.html
+		try_files {path} {path}.html {path}/index.html
+
+		# Pages revalidate so an upload shows up at once; images cache for a day.
+		@images path *.jpg *.jpeg *.png *.webp *.svg *.ico
+		@notimages not path *.jpg *.jpeg *.png *.webp *.svg *.ico
+		header @images Cache-Control "public, max-age=86400"
+		header @notimages Cache-Control "no-cache"
+
+		file_server
+	}
+}
+
+www.doctolin.com {
+	redir https://doctolin.com{uri} permanent
 }
 
 stage.doctolin.com {
