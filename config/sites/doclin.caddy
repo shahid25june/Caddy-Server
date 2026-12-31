@@ -1,4 +1,14 @@
 # Doclin (D:\Doclin Claude\Doclin)
+
+# The web app (React SPA + API). Its marketing pages live on doctolin.com.
+app.doctolin.com {
+	encode zstd gzip
+	reverse_proxy doclin-app:8080
+}
+
+# Still the app for now. After the Doclin deploy that adds the doctolin-static container
+# (Phase 3 in Doclin's docs/deploy/DEPLOY.md), this block becomes the static marketing site,
+# with /api, /hubs, /uploads and the live clinic/doctor/city pages still going to doclin-app.
 doctolin.com, www.doctolin.com {
 	# www → apex is handled inside the Doclin app (canonical host redirect).
 	reverse_proxy doclin-app:8080
